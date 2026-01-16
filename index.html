@@ -1,0 +1,536 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#0B1220" />
+  <meta name="description" content="Project C.O.B.R.A - Computer Operated Bionic Robot Arm for ZOI 2025–26." />
+  <title>Project C.O.B.R.A — projectcobra.com</title>
+
+  <style>
+    :root{
+      --bg0:#070B14;
+      --bg1:#0B1220;
+      --text:rgba(255,255,255,.92);
+      --muted:rgba(255,255,255,.68);
+      --blue:#3AA0FF;
+      --yellow:#FFD24D;
+      --shadow:0 18px 55px rgba(0,0,0,.45);
+      --radius:22px;
+    }
+
+    *{box-sizing:border-box;margin:0;padding:0}
+    html,body{height:100%}
+
+    body{
+      font-family:ui-sans-serif,system-ui,-apple-system,"SF Pro Display","SF Pro Text",Segoe UI,Roboto,Helvetica,Arial;
+      color:var(--text);
+      background-color:var(--bg0);
+      background-image:
+        radial-gradient(1400px 900px at 75% 20%, rgba(58,160,255,.20), transparent 70%),
+        radial-gradient(1100px 900px at 20% 40%, rgba(255,210,77,.18), transparent 60%),
+        radial-gradient(1600px 1200px at 50% 100%, rgba(58,160,255,.12), transparent 70%),
+        linear-gradient(180deg, var(--bg0), var(--bg1) 30%, #05080F);
+      background-attachment:fixed;
+      overflow-x:hidden;
+    }
+
+    a{color:inherit;text-decoration:none}
+    .wrap{max-width:1100px;margin:0 auto;padding:0 20px 80px}
+
+    .gear-layer{
+      position:fixed;inset:-30vmax;z-index:-2;pointer-events:none;
+      background:
+        radial-gradient(circle at 20% 30%, rgba(255,210,77,.08), transparent 35%),
+        radial-gradient(circle at 75% 25%, rgba(58,160,255,.08), transparent 35%),
+        repeating-radial-gradient(circle at 35% 55%, rgba(255,255,255,.10) 0 1px, transparent 1px 10px),
+        repeating-conic-gradient(from 30deg at 55% 45%, rgba(255,255,255,.06) 0 10deg, transparent 10deg 20deg);
+      filter:blur(.2px);opacity:.55;transform:rotate(8deg);
+    }
+    .grain{
+      position:fixed;inset:0;z-index:-1;pointer-events:none;
+      background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.22'/%3E%3C/svg%3E");
+      opacity:.15;mix-blend-mode:overlay;
+    }
+
+    /* HEADER / NAV */
+    header{
+      position:sticky;top:0;z-index:50;
+      backdrop-filter:blur(14px);
+      -webkit-backdrop-filter:blur(14px);
+      background:linear-gradient(180deg, rgba(7,11,20,.78), rgba(7,11,20,.35));
+      border-bottom:1px solid rgba(255,255,255,.08);
+    }
+    .topbar{
+      max-width:1100px;margin:0 auto;
+      display:flex;align-items:center;justify-content:space-between;
+      padding:10px 16px;gap:10px;
+    }
+    .brand{
+      display:flex;align-items:center;gap:8px;min-width:0;
+    }
+    .brand-badge{
+      width:30px;height:30px;border-radius:10px;
+      border:1px solid rgba(255,255,255,.18);
+      box-shadow:0 10px 25px rgba(0,0,0,.25);
+      object-fit:cover;background:#fff;flex:0 0 auto;
+    }
+    .brand-title{display:flex;flex-direction:column;line-height:1.05}
+    .brand-title strong{
+      font-size:11px;letter-spacing:.16em;text-transform:uppercase;
+    }
+    .brand-title span{
+      font-size:9px;color:var(--muted);
+    }
+
+    nav{
+      display:flex;
+      gap:6px;
+      flex-wrap:nowrap;
+      justify-content:flex-end;
+      flex:1 1 auto;
+    }
+    .navlink{
+      font-size:11px;
+      color:rgba(255,255,255,.85);
+      padding:5px 6px;
+      border-radius:10px;
+      border:1px solid transparent;
+      white-space:nowrap;
+      transition:.18s ease;
+    }
+    .navlink:hover{
+      border-color:rgba(255,255,255,.14);
+      background:rgba(255,255,255,.06);
+      color:#fff;
+    }
+
+    /* HERO */
+    .hero{
+      padding:40px 0 22px;
+      display:grid;
+      grid-template-columns:1.2fr .8fr;
+      gap:22px;
+      align-items:stretch;
+    }
+
+    .card{
+      background:linear-gradient(180deg, rgba(255,255,255,.10), rgba(255,255,255,.06));
+      border:1px solid rgba(255,255,255,.14);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      backdrop-filter:blur(14px);
+      -webkit-backdrop-filter:blur(14px);
+      position:relative;overflow:hidden;
+    }
+    .card::before{
+      content:"";position:absolute;inset:-2px;pointer-events:none;opacity:.9;
+      background:
+        radial-gradient(700px 240px at 20% 0%, rgba(255,210,77,.22), transparent 55%),
+        radial-gradient(600px 240px at 85% 10%, rgba(58,160,255,.22), transparent 55%);
+    }
+    .card > *{position:relative}
+
+    .hero-left{padding:24px 24px 22px}
+    .kicker{
+      display:inline-flex;align-items:center;gap:6px;
+      padding:5px 9px;border-radius:999px;
+      background:rgba(255,255,255,.06);
+      border:1px solid rgba(255,255,255,.12);
+      font-size:12px;color:rgba(255,255,255,.85);
+    }
+    .dot{
+      width:8px;height:8px;border-radius:999px;
+      background:radial-gradient(circle at 30% 30%, #fff, rgba(255,255,255,.25) 55%),
+                 linear-gradient(180deg,var(--yellow),#ffb703);
+      box-shadow:0 0 0 4px rgba(255,210,77,.14);
+    }
+    h1{
+      margin:14px 0 10px;
+      font-size:36px;line-height:1.06;letter-spacing:-.02em;
+    }
+    .lead{
+      margin:0 0 18px;
+      color:var(--muted);
+      font-size:15px;
+      max-width:62ch;
+    }
+
+    .cta-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+    .btn{
+      display:inline-flex;align-items:center;justify-content:center;
+      gap:6px;
+      padding:9px 12px;
+      border-radius:14px;
+      border:1px solid rgba(255,255,255,.14);
+      background:rgba(255,255,255,.06);
+      color:rgba(255,255,255,.92);
+      font-size:13px;
+      transition:.18s ease;
+      cursor:pointer;
+    }
+    .btn:hover{transform:translateY(-1px);background:rgba(255,255,255,.09)}
+    .btn-primary{
+      border-color:rgba(58,160,255,.35);
+      background:linear-gradient(180deg, rgba(58,160,255,.35), rgba(58,160,255,.15));
+      box-shadow:0 16px 40px rgba(58,160,255,.2);
+    }
+    .btn-accent{
+      border-color:rgba(255,210,77,.35);
+      background:linear-gradient(180deg, rgba(255,210,77,.32), rgba(255,210,77,.12));
+      box-shadow:0 16px 40px rgba(255,210,77,.18);
+    }
+
+    .hero-right{padding:16px;display:flex;flex-direction:column;gap:14px}
+    .logo-wrap{
+      display:flex;align-items:center;justify-content:center;
+      padding:18px;border-radius:18px;
+      border:1px solid rgba(255,255,255,.12);
+      background:rgba(255,255,255,.05);
+      position:relative;overflow:hidden;
+    }
+    .logo-wrap::after{
+      content:"";position:absolute;inset:-30%;
+      background:repeating-radial-gradient(circle at 50% 50%,rgba(255,255,255,.10) 0 1px,transparent 1px 12px);
+      opacity:.25;transform:rotate(-12deg);
+    }
+    .logo{
+      width:210px;max-width:60vw;aspect-ratio:1/1;
+      border-radius:22px;
+      border:1px solid rgba(255,255,255,.18);
+      box-shadow:var(--shadow);
+      object-fit:cover;background:#fff;
+      animation:floaty 5.2s ease-in-out infinite;
+    }
+
+    .mini-grid{
+      display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;
+    }
+    .mini{
+      padding:12px 13px 10px;
+      border-radius:18px;
+      border:1px solid rgba(255,255,255,.12);
+      background:rgba(255,255,255,.05);
+    }
+    .mini strong{
+      display:block;font-size:13px;letter-spacing:.08em;text-transform:uppercase;
+    }
+    .mini span{display:block;margin-top:5px;font-size:13.5px;color:var(--muted)}
+
+    /* SECTIONS */
+    section{scroll-margin-top:90px}
+    .section{margin-top:18px;padding-top:22px}
+    .section-head{
+      display:flex;align-items:flex-end;justify-content:space-between;
+      gap:16px;margin:20px 0 12px;
+    }
+    .section-head h2{font-size:22px;letter-spacing:-.01em}
+    .section-head p{margin:0;font-size:13.5px;color:var(--muted);max-width:62ch}
+
+    .grid{
+      display:grid;
+      grid-template-columns:repeat(3,minmax(0,1fr));
+      gap:14px;
+    }
+    .tile{
+      padding:16px 16px 14px;
+      border-radius:20px;
+      border:1px solid rgba(255,255,255,.12);
+      background:rgba(255,255,255,.05);
+      position:relative;overflow:hidden;
+    }
+    .tile::before{
+      content:"";position:absolute;inset:-2px;pointer-events:none;opacity:.9;
+      background:
+        radial-gradient(240px 120px at 15% 0%, rgba(255,210,77,.14), transparent 60%),
+        radial-gradient(240px 120px at 85% 0%, rgba(58,160,255,.14), transparent 60%);
+    }
+    .tile > *{position:relative}
+    .tile h3{margin:2px 0 6px;font-size:16px}
+    .tile p{margin:0;font-size:13.5px;color:var(--muted)}
+
+    .chip{
+      display:inline-flex;align-items:center;gap:7px;
+      padding:6px 10px;border-radius:999px;
+      border:1px solid rgba(255,255,255,.12);
+      background:rgba(255,255,255,.05);
+      font-size:12.5px;color:rgba(255,255,255,.85);
+    }
+    .chip i{
+      width:9px;height:9px;border-radius:999px;
+      background:linear-gradient(180deg, rgba(58,160,255,.9), rgba(58,160,255,.35));
+      box-shadow:0 0 0 5px rgba(58,160,255,.12);
+    }
+    .chip.yellow i{
+      background:linear-gradient(180deg, rgba(255,210,77,.95), rgba(255,210,77,.32));
+      box-shadow:0 0 0 5px rgba(255,210,77,.12);
+    }
+
+    /* BUILD TIMELINE */
+    .timeline{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:14px;
+    }
+    .step{
+      padding:16px;
+      border-radius:20px;
+      border:1px solid rgba(255,255,255,.12);
+      background:rgba(255,255,255,.05);
+      display:flex;gap:12px;align-items:flex-start;
+    }
+    .step .num{
+      width:34px;height:34px;border-radius:13px;
+      display:grid;place-items:center;
+      border:1px solid rgba(255,255,255,.14);
+      background:linear-gradient(180deg, rgba(255,255,255,.12), rgba(255,255,255,.04));
+      position:relative;overflow:hidden;flex:0 0 auto;
+    }
+    .step .num::after{
+      content:"";position:absolute;inset:-40%;
+      background:repeating-conic-gradient(from 0deg, rgba(255,255,255,.18) 0 8deg, transparent 8deg 20deg);
+      opacity:.23;transform:rotate(12deg);
+    }
+    .step .num span{position:relative;font-weight:700;color:rgba(255,255,255,.9)}
+    .step h4{margin:0 0 4px;font-size:15px}
+    .step p{margin:0;font-size:13.5px;color:var(--muted)}
+
+    /* FOOTER */
+    footer{
+      margin-top:28px;padding-top:18px;
+      border-top:1px solid rgba(255,255,255,.10);
+      font-size:13px;color:var(--muted);
+      display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;
+    }
+
+    @keyframes floaty{
+      0%,100%{transform:translateY(0)}
+      50%{transform:translateY(-6px)}
+    }
+
+    /* RESPONSIVE */
+    @media (max-width:900px){
+      .hero{grid-template-columns:1fr;padding-top:28px}
+      .grid{grid-template-columns:1fr}
+      .timeline{grid-template-columns:1fr}
+    }
+    @media (max-width:560px){
+      h1{font-size:32px}
+      .lead{font-size:14.5px}
+    }
+    @media (max-width:480px){
+      /* Stack brand and menu so they don't overlap on 320px screens */
+      .topbar{
+        flex-direction:column;
+        align-items:flex-start;
+      }
+      nav{
+        width:100%;
+        justify-content:space-between;
+      }
+      .brand-title strong{
+        font-size:10px;
+      }
+      .brand-title span{
+        font-size:8px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="gear-layer" aria-hidden="true"></div>
+  <div class="grain" aria-hidden="true"></div>
+
+  <header>
+    <div class="topbar">
+      <a class="brand" href="#top">
+        <img class="brand-badge" src="logo.png" alt="COBRA logo">
+        <div class="brand-title">
+          <strong>Project C.O.B.R.A</strong>
+          <span>ZOI 2025–26 • projectcobra.com</span>
+        </div>
+      </a>
+      <nav aria-label="Primary">
+        <a class="navlink" href="#about">About</a>
+        <a class="navlink" href="#features">Features</a>
+        <a class="navlink" href="#build">Build</a>
+        <a class="navlink" href="#team">Team</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top" class="wrap">
+    <!-- HERO -->
+    <section class="hero">
+      <div class="card hero-left">
+        <div class="kicker"><span class="dot" aria-hidden="true"></span> By Saketh, Hrishi and Arjun</div>
+        <h1>Project C.O.B.R.A</h1>
+        <p class="lead">
+          Introducing Project C.O.B.R.A, the definitive robotic arm entry for ZOI 2025–26.
+          Designed to bridge the gap between complex coding and fluid physical movement.
+        </p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="#about">Explore the project</a>
+          <a class="btn btn-accent" href="#team">Meet the team</a>
+          <a class="btn" href="#build">Build overview</a>
+        </div>
+      </div>
+
+      <div class="card hero-right">
+        <div class="logo-wrap">
+          <img class="logo" src="logo.png" alt="Project C.O.B.R.A logo">
+        </div>
+        <div class="mini-grid">
+          <div class="mini">
+            <strong>Goal</strong>
+            <span>To break the barriers of regular the LEGO EV3 Brick.</span>
+          </div>
+          <div class="mini">
+            <strong>Focus</strong>
+            <span>Control • Precision • Motion.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABOUT -->
+    <section id="about" class="section">
+      <div class="section-head">
+        <h2>About</h2>
+      </div>
+      <div class="grid">
+        <div class="tile">
+          <div class="chip"><i aria-hidden="true"></i> Concept</div>
+          <h3>Why C.O.B.R.A?</h3>
+          <p>A <em>LEGO</em> robot arm that has the functionality and articulation of a professional R&amp;D project.</p>
+        </div>
+        <div class="tile">
+          <div class="chip yellow"><i aria-hidden="true"></i> Objective</div>
+          <h3>Precise motion</h3>
+          <p>Designed for controlled movements and repeatable actions—ideal for demos and challenges.</p>
+        </div>
+        <div class="tile">
+          <div class="chip"><i aria-hidden="true"></i> Build</div>
+          <h3>Function‑centric build</h3>
+          <p>A strong structure with many movement joints for precise lifting.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- FEATURES -->
+    <section id="features" class="section">
+      <div class="section-head">
+        <h2>Key features</h2>
+      </div>
+      <div class="grid">
+        <div class="tile">
+          <h3>Computer‑operated control</h3>
+          <p>Control logic tuned for easy demonstrations, repeatability, and predictable movements.</p>
+        </div>
+        <div class="tile">
+          <h3>Bionic arm motion</h3>
+          <p>Multiple joints with an emphasis on smooth transitions and stable positioning.</p>
+        </div>
+        <div class="tile">
+          <h3>Advanced coding capabilities</h3>
+          <p>Coded in Scratch today, with future possibilities in Python and JavaScript.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- BUILD -->
+    <section id="build" class="section">
+      <div class="section-head">
+        <h2>Build overview</h2>
+      </div>
+      <div class="timeline">
+        <div class="step">
+          <div class="num"><span>1</span></div>
+          <div>
+            <h4>Plan</h4>
+            <p>Define tasks, gather parts, and lock in the arm’s movement goals.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="num"><span>2</span></div>
+          <div>
+            <h4>Build</h4>
+            <p>Assemble the structure, joints, and supports for stability under load.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="num"><span>3</span></div>
+          <div>
+            <h4>Program</h4>
+            <p>Implement control logic and refine motion paths for accuracy and smoothness.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="num"><span>4</span></div>
+          <div>
+            <h4>Test &amp; present</h4>
+            <p>Stress‑test, iterate, and prepare the final showcase for ZOI 2025–26.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TEAM -->
+    <section id="team" class="section">
+      <div class="section-head">
+        <h2>Team</h2>
+        <p>Project C.O.B.R.A — by Saketh, Hrishi and Arjun.</p>
+      </div>
+      <div class="grid">
+        <div class="tile">
+          <div class="chip yellow"><i aria-hidden="true"></i> Builder</div>
+          <h3>Saketh</h3>
+          <p>Mechanical design, chassis, joints, and overall stability.</p>
+        </div>
+        <div class="tile">
+          <div class="chip"><i aria-hidden="true"></i> Coder</div>
+          <h3>Hrishi</h3>
+          <p>Control logic, behaviour tuning, and testing loops.</p>
+        </div>
+        <div class="tile">
+          <div class="chip yellow"><i aria-hidden="true"></i> UI</div>
+          <h3>Arjun</h3>
+          <p>Visual design, layout, and presentation storytelling.</p>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <div>© 2026 • projectcobra.com • ZOI 2025–26</div>
+      <div>Project C.O.B.R.A — Computer Operated Bionic Robot Arm</div>
+    </footer>
+  </main>
+
+  <script>
+    // Smooth internal scrolling
+    document.querySelectorAll('a[href^="#"]').forEach(link => {
+      link.addEventListener("click", e => {
+        const id = link.getAttribute("href");
+        const el = document.querySelector(id);
+        if (!el) return;
+        e.preventDefault();
+        el.scrollIntoView({behavior:"smooth", block:"start"});
+        history.pushState(null, "", id);
+      });
+    });
+
+    // Gentle gear drift
+    const gear = document.querySelector(".gear-layer");
+    let t = 0;
+    function tick(){
+      t += 0.0022;
+      const x = Math.sin(t) * 10;
+      const y = Math.cos(t * 0.9) * 8;
+      gear.style.transform = `rotate(8deg) translate(${x}px, ${y}px)`;
+      requestAnimationFrame(tick);
+    }
+    tick();
+  </script>
+</body>
+</html>
